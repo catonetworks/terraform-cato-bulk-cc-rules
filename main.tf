@@ -70,6 +70,19 @@ locals {
   }
 }
 
+# Safety guard: fail plan early if the decoded JSON has 0 rules, unless explicitly
+# allowed via allow_empty_policy. Protects against a truncated/wrong-tenant export
+# silently destroying every live rule. Deliberately has no count/for_each so its
+# precondition always evaluates.
+resource "terraform_data" "guard_empty_policy" {
+  lifecycle {
+    precondition {
+      condition     = var.allow_empty_policy || length(local.rules_by_name) > 0
+      error_message = "Policy JSON contains 0 rules. If intentional (greenfield/teardown), set allow_empty_policy = true. A truncated or wrong-tenant export would otherwise destroy the entire live policy."
+    }
+  }
+}
+
 # Optional account-level policy toggle (Client Connectivity ships disabled on new
 # tenants - without enabling it, published rules have no effect).
 resource "cato_client_connectivity_policy" "policy" {
