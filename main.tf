@@ -3,7 +3,7 @@
 # Bulk-manages the Cato Client Connectivity (clientConnectivity) policy from one JSON
 # export produced by `catocli export cc_rules`:
 #   sections[] / rules[] / rules_in_sections[] - flat policy, no sub-policies.
-# cato_bulk_cc_move_rule applies ordering and republishes.
+# cato_bulk_client_connectivity_move_rule applies ordering and republishes.
 # Rule fields: action, confidenceLevel, connectionOrigin, country, device, platform, source{user,usersGroup}, sourceRange[].globalIpRange.
 
 locals {
@@ -119,7 +119,7 @@ resource "cato_client_connectivity_rule" "rules" {
 }
 
 # Ordering + republish on changes.
-resource "cato_bulk_cc_move_rule" "all_cc_rules" {
+resource "cato_bulk_client_connectivity_move_rule" "all_cc_rules" {
   depends_on = [cato_client_connectivity_section.sections, cato_client_connectivity_rule.rules]
 
   section_data = local.move_section_data

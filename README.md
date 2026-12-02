@@ -7,7 +7,7 @@
 
 Bulk-manages the Cato **Client Connectivity (clientConnectivity)** policy from a single
 JSON export: sections and rules (flat policy - no sub-policies exist for this
-type), with ordering and publishing via `cato_bulk_cc_move_rule`.
+type), with ordering and publishing via `cato_bulk_client_connectivity_move_rule`.
 
 ## Usage
 
@@ -22,11 +22,11 @@ The module reads a JSON configuration file that defines:
 |---|---|---|
 | `cato_client_connectivity_section.sections` | `section_name` | created `LAST_IN_POLICY`; ordered by the move resource |
 | `cato_client_connectivity_rule.rules` | rule name | placement: managed section -> `LAST_IN_SECTION`; sectionless -> `LAST_IN_POLICY` |
-| `cato_bulk_cc_move_rule.all_cc_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
+| `cato_bulk_client_connectivity_move_rule.all_cc_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
 | `cato_client_connectivity_policy.policy` | - | optional account-level enable/disable toggle (`policy_enabled` variable) |
 
 **Publishing:** the rule/section resources save to the draft policy only -
-`cato_bulk_cc_move_rule` is this stack's single publisher. Client Connectivity ships
+`cato_bulk_client_connectivity_move_rule` is this stack's single publisher. Client Connectivity ships
 **disabled** on new tenants - set `policy_enabled = true` (or enable it in
 the CMA) for published rules to take effect.
 
@@ -66,7 +66,7 @@ Rule entries use `{audit, rule, properties}` wrappers; ids are retained for brow
 
 ### How Rule Ordering Works
 
-`cato_bulk_cc_move_rule.all_cc_rules` orders sections by `section_index` and
+`cato_bulk_client_connectivity_move_rule.all_cc_rules` orders sections by `section_index` and
 orders rules within a section by `index_in_section`. Rows in
 `rules_in_sections` whose `section_name` is `""` (a rule not placed in any
 managed section) are excluded from the move resource - those rules are
@@ -158,7 +158,7 @@ import {
 
 `terraform plan` against this should show `N to import, 1 to add, 0 to
 change, 0 to destroy`. The "1 to add" is expected - it's
-`cato_bulk_cc_move_rule.all_cc_rules`, which **cannot be imported** (the
+`cato_bulk_client_connectivity_move_rule.all_cc_rules`, which **cannot be imported** (the
 provider implements no `ImportState` for it; it's a plan-time
 ordering/publish resource with no independent API identity of its own) and is
 always created fresh on the first apply after an import. Any *other* "change"
@@ -179,7 +179,7 @@ An imperative alternative to Option A, for when native import blocks aren't prac
 ```bash
 catocli import cc_rules_to_tf config_data/all_cc_rules_and_sections.json \
   --module-name module.cc_rules --auto-approve
-terraform plan   # expect: only cato_bulk_cc_move_rule to add
+terraform plan   # expect: only cato_bulk_client_connectivity_move_rule to add
 ```
 
 **Parameters:**
@@ -270,7 +270,7 @@ output "rules_needing_attention" {
 
 - **`deployment_info`**: Quick deployment overview for dashboards
 - **`quick_reference`**: ID mappings for referencing resources in other modules
-- **`rules_needing_attention`**: Identifying rules excluded from `cato_bulk_cc_move_rule` ordering (section-less rules), for review
+- **`rules_needing_attention`**: Identifying rules excluded from `cato_bulk_client_connectivity_move_rule` ordering (section-less rules), for review
 
 ## Known limitations
 
@@ -302,7 +302,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cato_bulk_cc_move_rule.all_cc_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_cc_move_rule) | resource |
+| [cato_bulk_client_connectivity_move_rule.all_cc_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_cc_move_rule) | resource |
 | [cato_client_connectivity_policy.policy](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/client_connectivity_policy) | resource |
 | [cato_client_connectivity_rule.rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/client_connectivity_rule) | resource |
 | [cato_client_connectivity_section.sections](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/client_connectivity_section) | resource |
